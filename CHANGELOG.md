@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.0.99] - 2026-12-24
+
+### Changed
+
+- **README version check.** `npm run verify:version` now checks that
+  `README.md`'s status version line (and the manual Windows installer notice,
+  when present) matches the release version in `package.json`, `Cargo.toml`,
+  `tauri.conf.json`, and `CHANGELOG.md`.
+
+### Fixed
+
+- **Updated stale documentation in README.** Replaced outdated `0.0.78`,
+  `v0.0.31`, and `v0.0.33` references, documented the upload **Retry** button,
+  fixed the default update-check interval (six hours, not five minutes), and
+  updated storage descriptions for notification preferences and the MusicBrainz
+  fallback track count to reflect unified `settings.json`.
+
 ## [0.0.98] - 2026-11-23
 
 ### Added

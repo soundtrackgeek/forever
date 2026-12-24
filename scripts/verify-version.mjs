@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import process from "node:process";
-import { releaseChannel } from "./release-policy.mjs";
+import { releaseChannel, verifyReadmeVersion } from "./release-policy.mjs";
 
 const root = new URL("../", import.meta.url);
 const packageJson = JSON.parse(
@@ -14,6 +14,7 @@ const cargoToml = await readFile(
   "utf8",
 );
 const changelog = await readFile(new URL("CHANGELOG.md", root), "utf8");
+const readme = await readFile(new URL("README.md", root), "utf8");
 const canonicalRepository = "https://github.com/soundtrackgeek/forever";
 const canonicalUpdaterEndpoint =
   `${canonicalRepository}/releases/latest/download/latest.json`;
@@ -77,6 +78,8 @@ const changelogPattern = new RegExp(
 if (!changelogPattern.test(changelog)) {
   throw new Error(`CHANGELOG.md has no dated ${version} release heading.`);
 }
+
+verifyReadmeVersion(readme, version);
 
 if (process.env.RELEASE_TAG && process.env.RELEASE_TAG !== `v${version}`) {
   throw new Error(

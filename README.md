@@ -3,12 +3,11 @@
 Forever is a fast, polished desktop client for the Soulseek network, built with
 Rust, Tauri 2, React, and TypeScript.
 
-> **Status:** pre-alpha. Version `0.0.78` adds a system tray, background mode, optional
-> sign-in startup, window restoration, and single-instance protection.
+> **Status:** pre-alpha. Current version: `0.0.99`.
 
-If `0.0.16` is installed, download and run the latest `0.0.78` Windows installer
+If `0.0.16` is installed, download and run the latest `0.0.99` Windows installer
 manually; the startup regression prevents `0.0.16` from opening its in-app
-updater. Installing the hotfix over the existing copy preserves Forever's
+updater. Installing it over the existing copy preserves Forever's
 configuration and transfers.
 
 ### Tray, background mode, and startup
@@ -498,7 +497,8 @@ Provider reference: [MusicBrainz release-group search](https://musicbrainz.org/d
 - Live global-search relay state, branch discovery, request counters, and safe
   connection diagnostics in Settings
 - Real resumable uploads with queue positions, one to three configurable slots,
-  progress, speed, ETA, cancellation, failure states, and an Uploads workspace
+  progress, speed, ETA, cancellation, failure states with one-click retry, and
+  an Uploads workspace
 - Completed uploads report average bytes per second to the server (code 121),
   measured from newly sent bytes through the downloader's closing confirmation.
   Resumed bytes are excluded; cancelled, failed, and zero-byte attempts send no
@@ -512,7 +512,7 @@ Provider reference: [MusicBrainz release-group search](https://musicbrainz.org/d
   panic reports, and **Export diagnostics** in Settings for private bug-report ZIPs
 - Local design-preview data when the React frontend runs outside Tauri
 - Custom frameless Windows shell and branded application icons
-- In-app update checks at startup and every five minutes by default, with a
+- In-app update checks at startup and every six hours by default, with a
   persistent cadence setting, toast, release modal, progress, verification,
   changelog-backed release highlights, and restart flow
 - Native Windows taskbar update badge that stays visible while a release is
@@ -1013,7 +1013,7 @@ upload-slot availability, speed, shared files, and folders, or jump directly
 to Profile, Message, and Browse shares. Save, Ignore, and Ban reuse the People
 workspace's existing device-local preferences. Room history is bounded to the
 most recent 250 messages in each of at most 64 remembered rooms. Private-room
-administration is not part of v0.0.31.
+administration is not currently supported.
 
 Add releases under **Settings → Your shared releases**. Forever gives each
 selected root a virtual alias, indexes every safe, non-empty regular file in the
@@ -1024,7 +1024,9 @@ let folder watching update changed files, and choose one to three outgoing uploa
 Incoming browse, folder, global-search, queue, and download requests are then
 served from the safe in-memory index. Connection settings shows whether
 Forever has joined the global-search relay and how many requests it has
-received and answered. Follow outgoing activity under **Transfers → Uploads**.
+received and answered. Follow outgoing activity under **Transfers → Uploads**;
+failed uploads include a **Retry** button that puts the file back in the queue
+(or clears the failed entry if the same user already has it waiting).
 
 Audio headers are read with Symphonia, without decoding or changing files. Known
 duration, sample rate, and bit depth are included in outgoing Soulseek attributes.
@@ -1273,11 +1275,10 @@ configuration directory and connection events to
 metadata are stored in `transfers.json` in the same configuration directory. Favorites,
 ignored listeners, banned listeners, and recent source usernames are stored in
 `people.json`. Bounded private-message history, unread state, and outgoing
-delivery status are stored in `messages.json`. Bounded unsent drafts and the
-message-notification preference are stored in the local WebView profile.
-Room favorites, auto-rejoin choices, and bounded history are stored in
-`rooms.json`; the room-notification preference is stored in the local WebView
-profile. Live room member lists are session-only;
+delivery status are stored in `messages.json`. Bounded unsent drafts are stored
+in the local WebView profile. Room favorites, auto-rejoin choices, and bounded
+history are stored in `rooms.json`. Message and room notification preferences
+are stored in `settings.json`. Live room member lists are session-only;
 profile notes, profile images, interests, country, presence, and statistics
 remain in memory for the current session. Shared-root
 configuration, upload-slot count, and per-user upload policy are stored in
@@ -1293,9 +1294,9 @@ Passwords are excluded from both. With “Remember
 password” enabled, Windows Credential Manager stores the password; otherwise it
 exists only for the current app session.
 
-The MusicBrainz fallback track count is stored in the local WebView profile and
-is used only when a Missing Shelf release has no official MusicBrainz track
-data. The initial fallback is 10 tracks and can be changed in Settings.
+The MusicBrainz fallback track count is stored in `settings.json` and is used
+only when a Missing Shelf release has no official MusicBrainz track data. The
+initial fallback is 10 tracks and can be changed in Settings.
 
 Wanted albums, their configurable check rhythm, per-album Smart Match profiles,
 last ranked source summary, fulfillment state, download completion receipts,
@@ -1368,7 +1369,7 @@ announced size match the active queue item. Folder responses must also match
 the requesting user, request token, and exact requested folder. The Soulseek
 Shared File List parser bounds peer frames, decompressed payloads, directory
 counts, file counts, and file attributes before caching a response. The
-protocol does not provide chunk hashes, so v0.0.33 verifies the expected
+protocol does not provide chunk hashes, so Forever verifies the expected
 filename presence and byte count but cannot cryptographically verify file
 contents. Finish Line reports a size mismatch instead of replacing that local
 file automatically.
@@ -1407,6 +1408,7 @@ Every application release uses the same version in:
 - `src-tauri/Cargo.toml`
 - `src-tauri/tauri.conf.json`
 - the dated `CHANGELOG.md` release heading
+- the status line (and Windows installer notice, when present) in `README.md`
 
 Validate them locally with the repository metadata and updater endpoint:
 

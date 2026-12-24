@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { releaseChannel, shouldAdvanceBeta, signingConfig, validateFeed, normalizeFeed, windowsInstallerVersion } from "../release-policy.mjs";
+import { releaseChannel, shouldAdvanceBeta, signingConfig, validateFeed, normalizeFeed, verifyReadmeVersion, windowsInstallerVersion } from "../release-policy.mjs";
 
 test("stable and beta releases cannot cross branches or accept arbitrary prereleases", () => {
   assert.equal(releaseChannel("0.0.72", "master"), "stable");
@@ -69,4 +69,11 @@ test("enabled signing fails closed and never embeds credentials in the build con
     assert.throws(() => signingConfig({ ...env, [key]: "" }, "script.ps1"));
   }
   assert.throws(() => signingConfig({ ...env, AZURE_SIGNING_ENDPOINT: "https://example.com" }, "script.ps1"));
+});
+test("README version check enforces matching status and installer versions", () => {
+  verifyReadmeVersion("> **Status:** pre-alpha. Current version: `0.0.99`.\n\nDownload the latest `0.0.99` Windows installer.", "0.0.99");
+  verifyReadmeVersion("> **Status:** pre-alpha. Version `0.0.99-beta.1` adds beta updates.", "0.0.99-beta.1");
+  assert.throws(() => verifyReadmeVersion("# Forever\n\nNo status line.", "0.0.99"), /status version line/);
+  assert.throws(() => verifyReadmeVersion("> **Status:** pre-alpha. Current version: `0.0.78`.", "0.0.99"), /readme=0\.0\.78/);
+  assert.throws(() => verifyReadmeVersion("> **Status:** pre-alpha. Current version: `0.0.99`.\n\nRun the latest `0.0.78` Windows installer.", "0.0.99"), /Windows installer version mismatch/);
 });

@@ -67,6 +67,21 @@ export function shouldAdvanceBeta(current, candidate) {
   return !current || semver.gte(candidate, current);
 }
 
+export function verifyReadmeVersion(readme, version) {
+  const statusMatch = readme.match(/^> \*\*Status:\*\*.*?\bversion:?\s+`([^`]+)`/im);
+  if (!statusMatch) {
+    throw new Error(`README.md has no status version line (expected "> **Status:** ... version \`${version}\`").`);
+  }
+  if (statusMatch[1] !== version) {
+    throw new Error(`Version mismatch: readme=${statusMatch[1]} (expected ${version}).`);
+  }
+  for (const match of readme.matchAll(/latest\s+`([^`]+)`\s+Windows installer/gi)) {
+    if (match[1] !== version) {
+      throw new Error(`README.md Windows installer version mismatch: found ${match[1]} (expected ${version}).`);
+    }
+  }
+}
+
 export function signingConfig(env, scriptPath) {
   const mode = env.WINDOWS_SIGNING ?? "";
   if (!["", "disabled", "azure"].includes(mode)) throw new Error("WINDOWS_SIGNING must be azure or disabled.");
